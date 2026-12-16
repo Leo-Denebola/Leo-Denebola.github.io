@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171426">
+  <meta name="description" content="친구들과 함께 즐기는 오프라인 모임용 쿠지 추첨 보드">
+  <title>KUJI STUDIO | 나만의 쿠지</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="config.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
+</head>
+<body>
+  <div id="setupScreen" class="setup-shell">
+    <header class="setup-header">
+      <a class="studio" href="#" aria-label="쿠지 제작 홈"><span class="studio-mark">✦</span><strong>KUJI STUDIO</strong></a>
+      <button type="button" class="secondary resume-btn" id="settingsClose" hidden>이전 추첨 이어하기 →</button>
+    </header>
+    <main>
+      <div class="setup-intro"><h1>나만의 쿠지 만들기</h1><p>쿠지 이름과 로고, 등급별 상품을 설정하고 추첨을 시작해 보세요.</p></div>
+      <div id="setupNotice" class="notice" role="status" hidden></div>
+      <form id="settingsForm" class="setup-layout">
+        <div class="setup-fields">
+          <section class="setup-panel">
+            <div class="section-title"><h2>쿠지 정보</h2></div>
+            <label class="field-title" for="titleInput">쿠지 이름</label>
+            <input id="titleInput" type="text" maxlength="48" required placeholder="예: 송년회 럭키 쿠지">
+            <label class="field-title logo-label" for="logoFile">쿠지 로고</label>
+            <div class="logo-field">
+              <div id="logoThumb" class="logo-thumb"></div>
+              <div class="logo-field-content">
+                <div class="logo-actions">
+                  <label class="upload-btn logo-upload">이미지 선택<input id="logoFile" type="file" accept="image/*" aria-label="쿠지 로고 이미지 선택"></label>
+                  <button id="resetLogo" type="button" class="secondary mini">기본 로고</button>
+                  <button id="removeLogo" type="button" class="text-btn">삭제</button>
+                </div>
+                <p class="settings-help">JPG, PNG, WebP · 투명 배경도 사용할 수 있어요.</p>
+              </div>
+            </div>
+          </section>
+          <section class="setup-panel">
+            <div class="section-title"><div><h2>등급별 상품</h2><p>원하는 등급 수량을 입력하세요. 0개인 등급은 제외돼요.</p></div><span class="total-pill">총 <strong id="settingsTotal">48</strong>장</span></div>
+            <div class="settings-labels"><span>등급</span><span>상품명</span><span>수량</span><span>상품 사진</span></div>
+            <div id="settingsRows"></div>
+            <p class="settings-help">총 1~120장까지 만들 수 있어요. 상품 사진은 선택 사항이에요.</p>
+          </section>
+        </div>
+        <aside class="setup-preview">
+          <section class="setup-panel preview-panel">
+            <div class="section-title"><h2>티켓 미리보기</h2></div>
+            <div class="preview-scene">
+              <div class="preview-glow"></div>
+              <div id="previewCoupon" class="preview-coupon coupon-face">
+                <div class="ticket-seam"></div><span class="ticket-side-label">LUCKY DRAW</span>
+                <span class="ticket-logo preview-logo" id="previewLogo"></span>
+                <strong id="previewName" class="ticket-title">우리들의 쿠지</strong>
+                <div class="barcode-box preview-barcode"><div class="barcode"></div><small>001 · 2026</small></div>
+                <span class="preview-pull">➜</span>
+              </div>
+            </div>
+            <div class="preview-summary"><span>전체 티켓</span><strong><span id="previewTotal">48</span>장</strong></div>
+            <div id="gradePreview" class="grade-preview"></div>
+            <p id="settingsError" class="error-msg" role="alert" hidden></p>
+            <button id="startBoard" class="primary start-btn" type="submit">추첨 시작 <span>→</span></button>
+            <button id="loadDefaults" class="text-btn reset-default" type="button">기본 설정 복원</button>
+            <p id="resetWarning" class="reset-warning" hidden>새 추첨을 시작하면 이전 추첨 기록이 초기화돼요.</p>
+          </section>
+        </aside>
+      </form>
+      <footer class="site-footer">친구들과 즐기는 무료 개인 추첨 · 비공식 제작 도구</footer>
+    </main>
+  </div>
+
+  <div id="boardScreen" class="shell" hidden>
+    <header class="site-header">
+      <div class="board-brand"><span id="boardLogo" class="board-logo"></span><div><h1 id="eventTitle">우리들의 쿠지</h1><span class="eyebrow" id="eventStatus">추첨 진행 중</span></div></div>
+      <div class="header-actions">
+        <button class="utility" id="soundBtn" type="button" aria-pressed="false"><span aria-hidden="true" id="soundIcon">♪</span><span id="soundText">소리 끔</span></button>
+        <button class="utility" id="historyBtn" type="button"><span aria-hidden="true">↺</span><span>기록</span></button>
+        <button class="utility settings-btn" id="settingsBtn" type="button"><span aria-hidden="true">⚙</span><span>설정</span></button>
+      </div>
+    </header>
+    <main>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section class="board" aria-labelledby="boardTitle">
+        <div class="panel-head board-head">
+          <div class="board-heading"><h2 id="boardTitle">쿠지 추첨</h2><p id="boardSubtitle">마음에 드는 티켓을 골라 주세요.</p></div>
+          <div class="hero-count" aria-live="polite" aria-atomic="true"><span>남은 티켓</span><div><strong id="remainingBig">48</strong><span class="total-slash"> / <span id="totalBig">48</span></span></div><div class="progress-track"><div id="progressFill"></div></div></div>
+        </div>
+        <div id="ticketGrid" class="ticket-grid" aria-label="쿠지 티켓 목록"></div>
+        <div class="board-footer"><span><i class="legend-dot available"></i> 미개봉 <i class="legend-dot opened"></i> 개봉 완료</span><span><strong id="openedCount">0</strong>장 개봉 완료</span></div>
+      </section>
+      <section class="prizes-panel" aria-labelledby="prizesTitle">
+        <div class="panel-head"><h2 id="prizesTitle">남은 상품 <span class="small-counter" id="prizeCount">48개</span></h2><button id="viewHistory" type="button" class="text-btn">추첨 기록 →</button></div>
+        <div id="prizeList" class="prize-list"></div>
+      </section>
+      <footer class="site-footer">기록은 현재 브라우저에 저장돼요. · 비공식 무료 추첨</footer>
+    </main>
+  </div>
+
+  <dialog id="drawDialog" class="draw-dialog" aria-labelledby="drawHeading">
+    <div class="dialog-inner draw-inner">
+      <button id="drawClose" type="button" class="close-btn draw-close" aria-label="닫기">×</button>
+      <div class="draw-top" id="drawTop">
+        <div class="draw-number" id="drawNumber">TICKET 01</div>
+        <h2 id="drawHeading">쿠폰을 개봉해 주세요.</h2>
+        <p id="drawInstruction">왼쪽 손잡이를 오른쪽 끝까지 밀어 주세요.</p>
+      </div>
+      <div id="drawStage" class="draw-stage">
+        <div class="summon-aura" aria-hidden="true"><div class="orbit-one"></div><div class="orbit-two"></div><div class="orbit-three"></div><div class="summon-core"></div></div>
+        <div id="bigTicket" class="big-ticket" aria-label="개봉할 티켓">
+          <div class="ticket-inside" id="ticketInside">
+            <span class="inside-caption">당첨 결과</span>
+            <div class="inside-rank"><span id="insideGrade">?</span><small>상</small></div>
+            <span class="inside-word" id="insideWord">행운을 확인해 봐</span>
+          </div>
+          <div class="tear-cover coupon-face" aria-hidden="true">
+            <div class="ticket-seam"></div><span class="ticket-side-label">LUCKY DRAW</span>
+            <span class="ticket-logo cover-logo" id="coverLogo"></span>
+            <strong class="ticket-title" id="coverName">우리들의 쿠지</strong>
+            <div class="barcode-box draw-barcode"><div class="barcode" id="coverBarcode"></div><small id="coverSerial">001</small></div>
+          </div>
+          <div class="peel-curl" aria-hidden="true"></div>
+          <button id="tearHandle" class="tear-handle" type="button" aria-label="티켓 개봉; 오른쪽으로 드래그하거나 Enter 키 입력">➜</button>
+        </div>
+        <div class="tear-meter"><span id="tearMeter"></span></div>
+        <div class="tear-hint" id="tearHint"><span>왼쪽에서 오른쪽으로</span><span>밀기 →</span></div>
+        <div id="particles" aria-hidden="true" class="particles"></div>
+      </div>
+      <div id="resultDetail" class="result-detail" hidden>
+        <div id="resultImage" class="result-image"></div>
+        <div class="result-info"><p id="resultRank" class="result-rank"></p><h3 id="resultName"></h3><p id="resultNote">당첨을 축하해!</p></div>
+      </div>
+      <button id="drawAction" class="secondary draw-action" type="button">버튼으로 개봉하기</button>
+    </div>
+  </dialog>
+
+  <dialog id="historyDialog" class="history-dialog" aria-labelledby="historyHeading">
+    <div class="dialog-inner">
+      <button type="button" class="close-btn" id="historyClose" aria-label="닫기">×</button>
+      <div class="modal-head"><h2 id="historyHeading">추첨 기록</h2><p id="historySummary">개봉한 티켓 0장</p></div>
+      <div id="historyList" class="history-list"></div>
+      <button id="downloadHistory" class="primary" type="button">기록 CSV 다운로드</button>
+    </div>
+  </dialog>
+  <noscript>추첨을 진행하려면 브라우저의 JavaScript를 활성화해 주세요.</noscript>
+</body>
+</html>

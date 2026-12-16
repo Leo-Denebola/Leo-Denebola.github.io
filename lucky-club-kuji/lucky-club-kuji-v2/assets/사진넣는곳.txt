@@ -1,0 +1,2 @@
+상품 사진(예: prize-a.jpg, prize-b.jpg)을 이 폴더에 추가하고
+config.js의 image 값을 "assets/prize-a.jpg"와 같이 설정하세요.
